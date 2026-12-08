@@ -1,23 +1,41 @@
 from fastapi import FastAPI
-from pydantic import BaseModel, fields
 
 app = FastAPI()
 
-class CarLoan(BaseModel):
-    applicant_name: str
-    applicant_income: float
-    applicant_age: int = fields.Field(..., gt=18, description="Applicant must be older than 18 years")
-    loan_amount: float
-    applicant_credit_score: int = fields.Field(..., ge=300, le=850, description="Credit score must be between 300 and 850")
-    employment_year: int
+customer_profile = {
+    1 : {
+            "name": "nikita", 
+            "risk":"high",
+            "score":0.12
+    },
+    2 : {
+            "name": "pooja", 
+            "risk":"medium",
+            "score":0.93
+        },
+    3 : {
+            "name": "prachi", 
+            "risk":"low",
+            "score":0.03
+    }
+}
 
-@app.post("/car-loan")
-def process_car_loan(loan: CarLoan):
-
-    if loan.applicant_income > 20000 and loan.employment_year > 2 and loan.applicant_credit_score > 600 and loan.applicant_age > 18:
-        status = "approved"
+@app.get("/customer/{customer_id}")
+def get_customer_profile(customer_id: int):
+    if customer_id not in customer_profile:
+         return {"error": "Customer not found"}
     else:
-        status = "denied"
-    
-    return {"status": status,
-            "message": f"Congratulations {loan.applicant_name}, your loan application for ${loan.loan_amount} has been {status}."}
+        return {"customer_id": customer_id,
+                #  "profile": customer_profile[customer_id]
+                "name" : customer_profile[customer_id]["name"],
+                "risk" : customer_profile[customer_id]["risk"], 
+                "score" : customer_profile[customer_id]["score"]
+                }
+
+@app.get("/model/{model_name}/customer/{customer_id}")
+def model_prediction(model_name:str, customer_id: int):
+    return {
+        "Model Name": model_name,
+        "customer_id": customer_id,
+        "prediction": "high_risk"
+    }
