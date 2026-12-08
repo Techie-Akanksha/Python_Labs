@@ -1,25 +1,22 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 app = FastAPI()
 
-customer_profile = [
-    {"id": 1, "name": "John Doe", "city" : "delhi", "risk":"low"},
-    {"id": 2, "name": "banny", "city" : "mumbai", "risk":"high"},
-    {"id": 3, "name": "nina", "city" : "delhi", "risk":"low"},
-    {"id": 4, "name": "adi Doe", "city" : "mumbai", "risk":"high"},
-    {"id": 5, "name": "adi Doe", "city" : "delhi", "risk":"high"},
-]
- 
+class Loan(BaseModel):
+    name: str
+    age: int
+    loan_amount: float
+    income: float
 
-@app.get("/customer")
-def get_customers(city: str = None, risk: str = None):
-    filtered_customer = [
-       customer for customer in customer_profile
-       if customer["city"] == city and customer["risk"] == risk
-    ]
-    return {
-        "city": city,
-        "risk": risk,
-        "filtered_customer": filtered_customer,
-        "count": len(filtered_customer)
-    }
+@app.post("/predict")
+async def predict_loan(loan: Loan):
+    # Here you would typically load your trained model and make a prediction
+    # For demonstration purposes, we'll just return a dummy response
+    prediction = "approved" if loan.income > 50000 and loan.age >= 18 else "denied"
+    
+    return {"name": loan.name, 
+            "age": loan.age, 
+            "loan_amount": loan.loan_amount, 
+            "income": loan.income, 
+            "prediction": prediction}
