@@ -1,49 +1,27 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
 
-app = FastAPI()
+text = [
+    "Hello, I'm from a large city.",
+    "I'm very confident in my ability to face challenges in every area of life.",
+    "I'm a very happy and lucky person.",
+    "I'm attracting a richer, happier, and more successful life for myself."
+]
 
-class Marksubmission(BaseModel):
-    student_id: int
-    marks: int
-    subject: str
-students = {
-    1 : {"name":"Akanksha", "Marks" : 98, "grade": "O"},
-    2 : {"name":"Nikita", "Marks" : 83, "grade": "A+"},
-    3 : {"name":"Pooja", "Marks" : 75, "grade": "A"},
-    4 : {"name":"Prachi", "Marks" : 75, "grade": "A"}
-}
-@app.post("/submit_marks/")
-def submit_marks(marksubmission: Marksubmission):
-    #student excistence check
-    if marksubmission.student_id not in students:  # Example student IDs
-        raise HTTPException(
-            status_code=404,
-            detail="Student not found"
-        )
+def chunk_text(text, chunk_size=5, overlap=2):
+    words = " ".join(text).split()
+    chunks = []
+    start = 0
 
-    # Validate marks
-    if marksubmission.marks < 0 or marksubmission.marks > 100:
-        raise HTTPException(
-            status_code=400,
-            detail="Marks must be between 0 and 100"
-        )
+    while start < len(words):
+        end = start + chunk_size
+        chunk = words[start:end]
+        chunks.append(" ".join(chunk))
+        start += chunk_size - overlap
 
-    if marksubmission.subject.strip() == "":
-        raise HTTPException(
-            status_code=400,
-            detail="Subject cannot be empty"
-        )
-    try:
-        students[marksubmission.student_id]["Marks"] = marksubmission.marks
-        
-        return {"message": "Marks submitted successfully", 
-                    "student": students[marksubmission.student_id]['name'],
-                    "marks": students[marksubmission.student_id]['Marks'],
-                    "subject": marksubmission.subject}
+    return chunks
 
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"An error occurred while submitting marks: {str(e)}"
-        )
+all_chunks = chunk_text(text)
+
+print("Text chunks length:", len(all_chunks))
+
+for i, chunk in enumerate(all_chunks, start=1):
+    print(f"Chunk {i}: {chunk}")
